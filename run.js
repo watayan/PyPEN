@@ -1318,7 +1318,7 @@ if(sample_load)
 }
 else sample_area.style.display = 'none';
 
-if(answer_load && setting.quiz_mode == 1 && Quizzes.length > 0)
+if(answer_load && Quizzes.length > 0)
 {
 let quiz_select = document.getElementById('quiz_select');
 	quiz_select.onchange = function ()

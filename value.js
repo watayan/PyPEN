@@ -1142,6 +1142,7 @@ class BuiltinFunction extends FunctionValue
 		this.argc = argc; this.func = func; this.module = module; this.convert = convert;
 		this.params = null;
 		Object.seal(this);
+		if(value) throw new RuntimeError(loc.first_line, "BuiltinFunctionのvalueは指定できません");
 	}
 	clone()		// 実体のあるすべてのサブクラスで実体を実装する
 	{
