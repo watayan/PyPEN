@@ -228,22 +228,6 @@ function constructor_name(obj)
 }
 
 /**
- * 全角英数を半角にする
- * @param {string} s 
- * @returns {string}
- * @throws {RuntimeError}
- */
-function toHalf(s, loc)
-{
-	s = s.toString();
-	if(setting.zenkaku_mode == 1 && /[Ａ-Ｚａ-ｚ０-９．−]/.exec(s))
-		throw new RuntimeError(loc.first_line, "数値や変数名を全角文字で入力してはいけません");
-	return s.replace(/[Ａ-Ｚａ-ｚ０-９．−]/g, function(s) {
-		return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);}
-	);
-}
-
-/**
  * プログラムコードに改変が加えられたことを示すフラグの操作
  * @param {boolean} b 
  */

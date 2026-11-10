@@ -84,10 +84,10 @@ performAction: function anonymous(yytext, yyleng, yylineno, yy, yystate /* actio
 var $0 = $$.length - 1;
 switch (yystate) {
 case 1:
-this.$ = new IntValue([toHalf(yytext,_$[$0])], new Location(_$[$0],_$[$0]));
+this.$ = new IntValue([yytext], new Location(_$[$0],_$[$0]));
 break;
 case 2:
-this.$ = new FloatValue([Number(toHalf(yytext,_$[$0]))], new Location(_$[$0],_$[$0]));
+this.$ = new FloatValue([Number(yytext)], new Location(_$[$0],_$[$0]));
 break;
 case 3:
 this.$ = new StringValue([escape_bracket(yytext)], new Location(_$[$0], _$[$0]));
@@ -237,7 +237,7 @@ case 58:
 $$[$0-3].extend($$[$0-1]); this.$ = $$[$0-3];
 break;
 case 59:
-this.$ = new Variable(toHalf($$[$0], _$[$0]), new Location(_$[$0], _$[$0]));
+this.$ = new Variable($$[$0], new Location(_$[$0], _$[$0]));
 break;
 case 60:
 this.$ = new UNDEFINED([yytext], new Location(_$[$0],_$[$0]));
@@ -637,21 +637,6 @@ parse: function parse(input) {
 		typeBoolean:4,
 		typeArray:5
 	};
-	function toHalf(s, token)
-	{
-		switch(setting.zenkaku_mode)
-		{
-			case 0:
-				return s.replace(/[Ａ-Ｚａ-ｚ０-９．−]/g, function(s) {
-					return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);});
-			case 1:
-				if(/[Ａ-Ｚａ-ｚ０-９．−]/.exec(s))
-					throw {message:token.first_line + "行目に全角文字が間違って使われています"};
-				return s;
-			case 2:
-				return s;
-		}
-	}
 	function escape_bracket(s)
 	{
 		if(/^".*"$/.exec(s)) return s.substr(1, s.length - 2).replace(/\\\"/g, "\"");

@@ -330,7 +330,7 @@ class Input extends Statement
 					if(this.type == typeOfValue.typeInt)
 					{
 						try{
-							var v0 = BigInt(toHalf(vl, this.loc));
+							var v0 = BigInt(vl);
 							v = new IntValue([v0], this.loc, v0);
 						}catch(e){
 							throw new RuntimeError(this.first_line, '入力値が整数に変換できません。');
@@ -339,7 +339,7 @@ class Input extends Statement
 					else if(this.type == typeOfValue.typeFloat)
 					{
 						try{
-							var v0 = Number(toHalf(vl, this.loc));
+							var v0 = Number(vl);
 							v = new FloatValue([v0], this.loc, v0);
 						}catch(e){
 							throw new RuntimeError(this.first_line, '入力値が浮動小数点数に変換できません。');							}
@@ -477,8 +477,8 @@ class InputEnd extends Statement
 				// va.run();
 				let assign = null;
 				let re = /^(0+|false|偽|)$/i;
-				if(this.type == typeOfValue.typeInt)assign = new Assign(this.varname, new IntValue([toHalf(vl, this.loc)], this.loc,toHalf(vl, this.loc), null, this.loc));
-				else if(this.type == typeOfValue.typeFloat)assign = new Assign(this.varname, new FloatValue([Number(toHalf(vl, this.loc))], this.loc, Number(toHalf(vl, this.loc))), null, this.loc);
+				if(this.type == typeOfValue.typeInt)assign = new Assign(this.varname, new IntValue([vl], this.loc,vl, null, this.loc));
+				else if(this.type == typeOfValue.typeFloat)assign = new Assign(this.varname, new FloatValue([Number(vl)], this.loc, Number(vl)), null, this.loc);
 				else if(this.type == typeOfValue.typeString) assign = new Assign(this.varname, new StringValue([vl + ''], this.loc, vl + ''), null, this.loc);
 				else if(this.type == typeOfValue.typeBoolean) assign = new Assign(this.varname, new BooleanValue([toBool(vl)], this.loc, toBool(vl)), null, this.loc);
 				code[0].stack.unshift({statementlist: [assign], index: 0});

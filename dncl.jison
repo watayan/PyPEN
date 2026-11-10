@@ -9,21 +9,6 @@
 		typeBoolean:4,
 		typeArray:5
 	};
-	function toHalf(s, token)
-	{
-		switch(setting.zenkaku_mode)
-		{
-			case 0:
-				return s.replace(/[Ａ-Ｚａ-ｚ０-９．−]/g, function(s) {
-					return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);});
-			case 1:
-				if(/[Ａ-Ｚａ-ｚ０-９．−]/.exec(s))
-					throw {message:token.first_line + "行目に全角文字が間違って使われています"};
-				return s;
-			case 2:
-				return s;
-		}
-	}
 	function escape_bracket(s)
 	{
 		if(/^".*"$/.exec(s)) return s.substr(1, s.length - 2).replace(/\\\"/g, "\"");
@@ -288,8 +273,8 @@ Whitespace		[ 　\t]
 %%
 
 e
-	: '整数値'		{$$ = new IntValue([toHalf(yytext,@1)], new Location(@1,@1));}
-	| '実数値'		{$$ = new FloatValue([Number(toHalf(yytext,@1))], new Location(@1,@1));}
+	: '整数値'		{$$ = new IntValue([yytext], new Location(@1,@1));}
+	| '実数値'		{$$ = new FloatValue([Number(yytext)], new Location(@1,@1));}
 	| '文字列値'	{$$ = new StringValue([escape_bracket(yytext)], new Location(@1, @1));}
 	| 'True'		{$$ = new BooleanValue([true], new Location(@1,@1));}
 	| 'False'		{$$ = new BooleanValue([false], new Location(@1,@1));}
@@ -350,7 +335,7 @@ e
 
 variable
 	: variable '[' args ']' {$1.extend($3); $$ = $1;}
-	| '識別子' {$$ = new Variable(toHalf($1, @1), new Location(@1, @1));}
+	| '識別子' {$$ = new Variable($1, new Location(@1, @1));}
 	| UNDEFINED	{$$ = new UNDEFINED([yytext], new Location(@1,@1));}
 	;
 
