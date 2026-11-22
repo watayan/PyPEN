@@ -982,21 +982,23 @@ class DictionaryValue extends CollectionValue
 	}
 	setValue(v, key)
 	{
-		for(var i in this._args)
-		{
-			this._args[i]._makeValue();
-			if(this._args[i].getValue1().getJSValue() === key)
-			{
-				this._args[i] = new SliceValue([key, v], this.getLoc(),[key,v]);
-				this._makeValue();
-				return;
-			}
-		}
-		// キーがなかったときは追加
-		this._args.push(new SliceValue([key, v], this.getLoc(),[key,v]));
-		// this._value.set(key.getJSValue(), v);
-		this._makeValue();
-		// else this.throwRuntimeError("辞書のキーには単純型しか使えません");
+		this._value.set(key.getJSValue(), v);
+
+		// for(var i in this._value)
+		// {
+		// 	this._value[i]._makeValue();
+		// 	if(this._value[i].getValue1().getJSValue() === key)
+		// 	{
+		// 		this._value[i] = new SliceValue([key, v], this.getLoc(),[key,v]);
+		// 		this._makeValue();
+		// 		return;
+		// 	}
+		// }
+		// // キーがなかったときは追加
+		// this._value.append(new SliceValue([key, v], this.getLoc(),[key,v]));
+		// // this._value.set(key.getJSValue(), v);
+		// this._makeValue();
+		// // else this.throwRuntimeError("辞書のキーには単純型しか使えません");
 	}
 
 	argsPyPEN()
@@ -1138,7 +1140,7 @@ class BuiltinFunction extends FunctionValue
 	// funcはJavaScriptの関数
 	constructor(argc, func, module, convert, loc, value = null)
 	{
-		super([], loc, value);
+		super([], {"first_line": 0}, value);
 		this.argc = argc; this.func = func; this.module = module; this.convert = convert;
 		this.params = null;
 		Object.seal(this);
@@ -1171,15 +1173,19 @@ class BuiltinFunction extends FunctionValue
 	}
 	run()
 	{
-		if((this.argc instanceof Array && this.argc[0] <= this.params.length && this.argc[1] >= this.params.length)
-			|| this.params.length == this.argc
-			|| this.argc < 0)
-			{
-				code[0].stack[0].index++;
-				code[0].caller.setValue(this.func(this.params, this._loc));
-				code.shift();
-			}
-		else throw new RuntimeError(this._loc.first_line, "引数の個数が違います");
+		code[0].stack[0].index++;
+		if(this.params)
+		{
+			if((this.argc instanceof Array && this.argc[0] <= this.params.length && this.argc[1] >= this.params.length)
+				|| this.params.length == this.argc
+				|| this.argc < 0)
+				{
+					code[0].caller.setValue(this.func(this.params, this._loc));
+					// code.shift();
+				}
+			else throw new RuntimeError(this._loc.first_line, "引数の個数が違います");
+
+		}
 	}
 
 
@@ -1220,7 +1226,7 @@ class BuiltinFunction extends FunctionValue
 	 */
 	valueCode()
 	{
-		this.throwRuntimeError("valueCodeが作られていません");
+		return "組み込み関数";
 	}
 }
 
@@ -1263,15 +1269,17 @@ class UserDefinedFunction extends FunctionValue
 	// }
 	run()
 	{
-		if((this.argc instanceof Array && this.argc[0] <= this.params.length && this.argc[1] >= this.params.length)
-			|| this.params.length == this.argc
-			|| this.argc < 0)
-			{
-				code[0].stack[0].index++;
-				if(code[0].caller) code[0].caller.setValue(this.func(this.statementlist, this.params.length, this._loc));
-				code.shift();
-			}
-		else throw new RuntimeError(this._loc.first_line, "引数の個数が違います" + this.params.length + this.argc);
+		code[0].stack[0].index++;
+		if(this.params){
+			if((this.argc instanceof Array && this.argc[0] <= this.params.length && this.argc[1] >= this.params.length)
+				|| this.params.length == this.argc
+				|| this.argc < 0)
+				{
+					if(code[0].caller) code[0].caller.setValue(this.func(this.statementlist, this.params.length, this._loc));
+					// code.shift();
+				}
+			else throw new RuntimeError(this._loc.first_line, "引数の個数が違います" + this.params.length + this.argc);
+		}
 	}
 
 
@@ -1313,7 +1321,7 @@ class UserDefinedFunction extends FunctionValue
 	 */
 	valueCode()
 	{
-		this.throwRuntimeError("valueCodeが作られていません");
+		return "ユーザ定義関数";
 	}
 }
 
@@ -1343,6 +1351,15 @@ class Variable extends SimpleValue
 		rtnv._args = a;
 		return rtnv;
 	}
+	copy()
+	{
+		var a = [];
+		for(var i of this.getArgs()) a.push(i.clone());
+		var rtnv = new Variable(this.varname, this.getLoc());
+		// var rtnv = new Variable(this.varname, this.getLoc(), this._value ? this._value.copy() : null);
+		rtnv._args = a;
+		return rtnv;
+	}
 	_makeValue()
 	{
 		this.getValue();
@@ -1353,7 +1370,7 @@ class Variable extends SimpleValue
 		if(vt)
 		{
 			var v = vt.vars[this.varname];
-			v._makeValue();
+			// v._makeValue();
 			this._value = getValueByArgs(v, this.getArgs() , this.getLoc());
 			return this._value;
 		}

@@ -480,8 +480,6 @@ function array2values(a, loc)
 	}
 	else throw new RuntimeError(loc.first_line, "棒グラフ・線グラフには配列が必要です");
 }
-
-
 functions["描画領域開く"] 	= functions["gOpenWindow"];
 functions["描画領域全消去"] = functions['gClearWindow'];
 functions["描画領域閉じる"] = functions['gCloseWindow'];
@@ -503,6 +501,7 @@ functions["楕円塗描画"] 	= functions['gFillOval'];
 functions["文字描画"] 		= functions['gDrawText'];
 functions["棒グラフ描画"] 	= functions['gBarplot'];
 functions["線グラフ描画"] 	= functions['gLineplot'];
+functions["色取得"] 		= functions['gGetColor'];
 functions["グラフ描画"] 	= functions['gDrawGraph'];
 functions["グラフ消去"] 	= functions["gClearGraph"];
 

@@ -195,6 +195,4 @@ var functions = {
     }, null, null),
 }
 
-functions["mean"] = functions["average"];
-
 for(var key in functions) builtin_functions[key] = functions[key];
