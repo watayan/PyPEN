@@ -582,7 +582,14 @@ var functions = {
 		{
 			var wakeup_time = Date.now() + Number(par1.getJSValue());
 			sleeping = function(){ return Date.now() < wakeup_time; };
+			return new NullValue(loc);
 		}
+	}, null, null),
+	"assert": new BuiltinFunction(1, function(param, loc){
+		var success = param[0].getJSValue();
+		if(!success)
+			textareaAppend("Assertion failure: line " + loc.first_line + "\n");
+		return new BooleanValue([success], loc, success);
 	}, null, null),
 };
 
