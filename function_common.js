@@ -585,10 +585,24 @@ var functions = {
 			return new NullValue(loc);
 		}
 	}, null, null),
-	"assert": new BuiltinFunction(1, function(param, loc){
-		var success = param[0].getJSValue();
-		if(!success)
-			textareaAppend("Assertion failure: line " + loc.first_line + "\n");
+	"assert": new BuiltinFunction([1,3], function(param, loc){
+		var success = false;
+		if(param.length == 1) 
+		{
+			success = param[0].getJSValue();
+			if(!success) textareaAppend("Assertion failure: line " + loc.first_line + "\n");
+		}
+		else
+		{
+			var op = param.length == 2 ? "==" : param[2].getJSValue();
+			var compare = new Compare([param[0].getValue(), op, param[1].getValue()], loc);
+			compare._makeValue();
+			success = compare.getJSValue();
+			if(!success)
+				textareaAppend("Assertion failure: line " + loc.first_line + "\n" + 
+					" val1:" + valueString(param[0].getValue()) + "\n" + 
+					" val2:" + valueString(param[1].getValue()) + "\n");
+		}
 		return new BooleanValue([success], loc, success);
 	}, null, null),
 };
