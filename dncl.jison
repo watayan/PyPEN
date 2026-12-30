@@ -107,7 +107,7 @@ JPIdentifierPart  		[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF_a-zA-Z0-9０-９Ａ
 ASCIIIdentifier      	{ASCIIIdentifierStart}{ASCIIIdentifierPart}*
 JPIdentifier      		{JPIdentifierStart}{JPIdentifierPart}*
 Identifier				{ASCIIIdentifier}|{JPIdentifier}
-Comment			[#＃♯].*(\r|\n|\r\n)
+Comment			[#＃♯][^\r\n]*
 Whitespace		[ 　\t]
 
 %%
@@ -240,7 +240,7 @@ Whitespace		[ 　\t]
 	}
 	console.log("IDENT:", yytext);
 	return '識別子';}
-{Comment}					{}
+{Comment}					/* skip comment */
 <<EOF>>						{return 'EOF';}
 {Newline}					{return '改行';}
 {Whitespace}				/* skip whitespace */
@@ -361,6 +361,7 @@ args
 statements
 	: statements statement { if($2 != null) $$ = $1.concat($2);}
 	| statements '改行' { $$ = $1;}
+	| '改行' {$$ = [];}
 	| statement {$$ = [$1];}
 	;
 
@@ -586,6 +587,6 @@ BreakStatement
 	;
 
 Program
-	: statements 'EOF'
-	{ return $1;}
+	: statements 'EOF' { return $1;}
+	| 'EOF' {return [];}
 	;
