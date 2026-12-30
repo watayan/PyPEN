@@ -1138,6 +1138,7 @@ class FunctionValue extends Value
 class BuiltinFunction extends FunctionValue
 {
 	// funcはJavaScriptの関数
+	// argcは引数の個数（整数または整数の配列）
 	constructor(argc, func, module, convert, loc, value = null)
 	{
 		super([], {"first_line": 0}, value);
