@@ -1176,7 +1176,7 @@ class BuiltinFunction extends FunctionValue
 		code[0].stack[0].index++;
 		if(this.params)
 		{
-			if((this.argc instanceof Array && this.argc[0] <= this.params.length && this.argc[1] >= this.params.length)
+			if((Array.isArray(this.argc) && this.argc.includes(this.params.length))
 				|| this.params.length == this.argc
 				|| this.argc < 0)
 				{

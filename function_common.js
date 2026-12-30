@@ -585,7 +585,7 @@ var functions = {
 			return new NullValue(loc);
 		}
 	}, null, null),
-	"assert": new BuiltinFunction([1,3], function(param, loc){
+	"assert": new BuiltinFunction([1,2,3], function(param, loc){
 		var success = false;
 		if(param.length == 1) 
 		{
